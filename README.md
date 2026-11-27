@@ -162,6 +162,74 @@ Total Autos = COUNTROWS('Autos-de-Infracao-Ambiental-a-p')
 
 ---
 
+---
+
+## 6. Power BI com figuras
+
+<img width="1301" height="732" alt="image" src="https://github.com/user-attachments/assets/156ae20b-5f11-4d93-9a42-a3a5481a0e81" />
+
+
+**Status:** Concluído
+
+**Enunciado:** acessar dados abertos governamentais e coletar um conjunto de dados de preferência. Selecionar uma tabela dimensional que contenha links para figuras representativas e que estabeleça um relacionamento de 1 para muitos com a tabela principal. Fazer visualizações que mostrem a interação entre as duas tabelas e mostrem as figuras. Postar tudo no GitHub.
+
+**Fonte dos dados:** Acidentes de trânsito em rodovias federais de 2025 (`datatran2025.csv`), dos Dados Abertos da Polícia Rodoviária Federal (PRF).
+
+**Arquivo:** `Acidente_de_Transito_Brasil_Datatran.pbix`
+
+### Modelo de dados
+
+O modelo tem duas tabelas ligadas por um relacionamento de muitos para um:
+
+| Tabela | Tipo | O que contém |
+|--------|------|--------------|
+| `Acidentes` | Fato | Um registro por acidente, com UF, município, causa, tipo, fase do dia, condição meteorológica e contagens de pessoas, mortos, feridos e veículos |
+| `Dim_Tipo_Acidente` | Dimensão | Um registro por tipo de acidente (17 tipos) e o link (`imagem`) de uma figura representativa |
+
+**Relacionamento:** `Acidentes[tipo_acidente]` (muitos) → `Dim_Tipo_Acidente[tipo_acidente]` (um), com filtro em uma direção.
+
+**Colunas mantidas na tabela `Acidentes`:** uf, municipio, causa_acidente, tipo_acidente, fase_dia, condicao_metereologica, pessoas, mortos, feridos_leves, feridos_graves, ilesos, ignorados, feridos e veiculos. As outras colunas do CSV original (que tem 30) foram removidas no Power Query.
+
+### Como a tabela dimensional foi criada
+
+A `Dim_Tipo_Acidente` foi criada no Power Query a partir da própria tabela `Acidentes`, em três passos:
+
+1. Remoção de todas as colunas, deixando só `tipo_acidente`.
+2. Remoção das duplicatas, ficando uma linha por tipo de acidente.
+3. Coluna personalizada `imagem`, que associa cada tipo a um link de figura do Wikimedia Commons (exemplo abaixo).
+
+```m
+if [tipo_acidente] = "Tombamento" then "https://commons.wikimedia.org/wiki/Special:FilePath/Vehicle_rollover.jpg"
+else if [tipo_acidente] = "Colisão frontal" then "https://commons.wikimedia.org/wiki/Special:FilePath/Car-accident.jpg"
+else if [tipo_acidente] = "Incêndio" then "https://commons.wikimedia.org/wiki/Special:FilePath/Car-truck_accident.jpg"
+else null
+```
+
+Os 17 tipos usam 10 figuras diferentes, porque alguns tipos parecidos (como as colisões laterais e transversais) compartilham a mesma imagem.
+
+### Dashboard "Acidentes de Trânsito no Brasil"
+
+| Visual | Tipo | Campos |
+|--------|------|--------|
+| Acidentes por estado | Barras agrupadas | `uf` e contagem de `tipo_acidente` |
+| Tipos de acidentes | Rosca | `tipo_acidente` e contagem de `tipo_acidente` |
+| Acidentes por período | Colunas agrupadas | `fase_dia` e contagem de `tipo_acidente` |
+| Causas de acidentes | Barras | `causa_acidente` e contagem de `tipo_acidente` |
+| Tipos de acidente com figura | Tabela | `Dim_Tipo_Acidente[tipo_acidente]` e `Dim_Tipo_Acidente[imagem]` |
+
+**Interação entre as tabelas:** os quatro gráficos usam a tabela `Acidentes` e a tabela com as figuras usa a `Dim_Tipo_Acidente`. Por causa do relacionamento, ao clicar em um tipo de acidente na rosca, os outros gráficos e a tabela de figuras se filtram juntos.
+
+### Como abrir o arquivo
+
+1. Baixe o `datatran2025.csv` em [Dados Abertos da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-acidentes).
+2. Abra o `.pbix` no Power BI Desktop.
+3. Se aparecer erro de caminho, vá em **Transformar dados**, selecione a consulta `Acidentes`, clique na engrenagem de **Fonte** e aponte para o CSV no seu computador.
+4. Clique em **Fechar e Aplicar**.
+
+> O CSV não está no repositório. O arquivo `.pbix` guarda o caminho do computador onde foi feito (`C:\Users\thaly\Downloads\datatran2025\datatran2025.csv`).
+
+---
+
 ## Repositório
 
-[https://github.com/hemillyfreitas/Informatica-Aplicada-a-Logistica](https://github.com/hemillyfreitas/Informatica-Aplicada-a-Logistica)
+https://github.com/hemillyfreitas/Informatica-Aplicada-a-Logistica
