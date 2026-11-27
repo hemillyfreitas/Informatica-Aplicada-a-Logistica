@@ -219,14 +219,7 @@ Os 17 tipos usam 10 figuras diferentes, porque alguns tipos parecidos (como as c
 
 **Interação entre as tabelas:** os quatro gráficos usam a tabela `Acidentes` e a tabela com as figuras usa a `Dim_Tipo_Acidente`. Por causa do relacionamento, ao clicar em um tipo de acidente na rosca, os outros gráficos e a tabela de figuras se filtram juntos.
 
-### Como abrir o arquivo
 
-1. Baixe o `datatran2025.csv` em [Dados Abertos da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-acidentes).
-2. Abra o `.pbix` no Power BI Desktop.
-3. Se aparecer erro de caminho, vá em **Transformar dados**, selecione a consulta `Acidentes`, clique na engrenagem de **Fonte** e aponte para o CSV no seu computador.
-4. Clique em **Fechar e Aplicar**.
-
-> O CSV não está no repositório. O arquivo `.pbix` guarda o caminho do computador onde foi feito (`C:\Users\thaly\Downloads\datatran2025\datatran2025.csv`).
 
 ---
 
