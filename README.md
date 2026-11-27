@@ -11,6 +11,8 @@ Repositório com as atividades da disciplina de **Informática Aplicada à Logí
 | 3 | Planilhas eletrônicas e dados abertos | Concluído | Excel | `Atividade_2.xlsx` |
 | 4 | Empresas Multimodais e Perguntas | Concluído | Excel | `Atividade_1.xlsx` |
 | 5 | Dados_abertos_5_perguntas | Concluído | Power BI | `Atividade_3.pbix` |
+| 6 | Power BI com figuras | Concluído | Power BI | `Acidente_de_Transito_Brasil_Datatran.pbix` |
+| 7 | Regressão linear, uso de IA e visualizações | Concluído | Power BI, Excel e Google Colab | `expectativa_de_vida.pbix, regressao_horas_nota.xlsx, regressao_linear.ipynb` |
 
 ---
 
@@ -219,9 +221,127 @@ Os 17 tipos usam 10 figuras diferentes, porque alguns tipos parecidos (como as c
 
 **Interação entre as tabelas:** os quatro gráficos usam a tabela `Acidentes` e a tabela com as figuras usa a `Dim_Tipo_Acidente`. Por causa do relacionamento, ao clicar em um tipo de acidente na rosca, os outros gráficos e a tabela de figuras se filtram juntos.
 
+---
+
+## 7. Regressão linear, uso de IA e visualizações
+
+**Status:** Concluído
+
+**Enunciado:** coletar os dados de expectativa de vida (Our World in Data) e montar um dashboard com 3 visualizações no Power BI; coletar os dados de notas de estudantes, fazer um gráfico de dispersão no Excel (x = horas de estudo, y = nota da prova) e usar regressão linear para responder se mais horas de estudo estão associadas a notas maiores; refazer o modelo no Google Colab, comparar os dois modelos e publicar tudo no GitHub.
+
+**Arquivos (pasta `regressao-linear-tarefa`):**
+
+| Arquivo | O que contém |
+|---|---|
+| `expectativa_de_vida.pbix` | Dashboard do Power BI |
+| `dashboard_expectativa_vida.png` | Print do dashboard |
+| `regressao_horas_nota.xlsx` | Dados, gráfico de dispersão, linha de tendência e fórmulas da regressão |
+| `regressao_linear.ipynb` | Notebook do Google Colab com o modelo e as saídas |
+
+### Parte 1: Dashboard no Power BI (expectativa de vida)
+
+<img width="1300" height="779" alt="image" src="https://github.com/user-attachments/assets/6732379e-86e7-484d-a2f3-086ff6eb3f4b" />
+
+**Fonte dos dados:** [Our World in Data, Life expectancy](https://ourworldindata.org/grapher/life-expectancy.csv). As colunas são `Entity`, `Code`, `Year` e `Life expectancy`.
+
+**Dashboard "Expectativa de Vida no Mundo"**
+
+| Visual | Tipo | Campos | Filtros |
+|---|---|---|---|
+| Expectativa de vida ao longo do tempo (Brasil, EUA, Japão e Mundo) | Gráfico de linhas | `Year` (eixo X), `Life expectancy` (eixo Y) e `Entity` (legenda) | Entity: Brazil, United States, Japan e World |
+| Top 10 países com maior expectativa de vida (último ano) | Pizza | `Entity` e Máximo de `Life expectancy` | Year: último ano; Entity: Top 10 por `Life expectancy` |
+| Expectativa de vida por país (último ano) | Mapa coroplético | `Code` (localização) e `Life expectancy` (cor em gradiente) | Year: último ano |
+
+Também foram adicionadas duas segmentações de dados (`Year` e `Entity`) e uma caixa de texto com o título do dashboard.
+
+**Observações:**
+
+* O arquivo tem regiões e agregados além de países (como Europe e High-income countries). No mapa, eles são removidos com o filtro de `Code`, que fica em branco nesses casos (exceto World).
+* Os Top 10 incluem microestados e territórios, como Mônaco, San Marino e Polinésia Francesa.
+* No mapa, a cor é configurada em Formatar visual > Preencher cores, com gradiente por `Life expectancy`.
+* Para os mapas funcionarem, é preciso ativar "Usar visuais de mapa e mapa de formas" em Arquivo > Opções e configurações > Opções > Global > Segurança.
+
+### Parte 2: Excel (dispersão e regressão)
+
+<img width="1568" height="743" alt="image" src="https://github.com/user-attachments/assets/a13bcac7-ad07-45a5-a2d1-7a6e5134ebea" />
+
+
+**Fonte dos dados:** [student_exam_scores.csv](https://github.com/Sainathmudigonda/Student-Result-Analysis/blob/main/student_exam_scores.csv), com 200 alunos e as colunas `student_id`, `hours_studied`, `sleep_hours`, `attendance_percent`, `previous_scores` e `exam_score`.
+
+* **X:** `hours_studied` (horas de estudo)
+* **Y:** `exam_score` (nota da prova)
+* Gráfico de dispersão com linha de tendência linear, exibindo a equação e o R².
+
+**Fórmulas utilizadas**
+
+| Uso | Fórmula (Excel em português) | Fórmula (inglês) |
+|---|---|---|
+| Inclinação | `=INCLINAÇÃO(F2:F201; B2:B201)` | `=SLOPE(F2:F201,B2:B201)` |
+| Intercepto | `=INTERCEPÇÃO(F2:F201; B2:B201)` | `=INTERCEPT(F2:F201,B2:B201)` |
+| R² | `=RQUAD(F2:F201; B2:B201)` | `=RSQ(F2:F201,B2:B201)` |
+
+**Resultados do Excel**
+
+| Medida | Valor |
+|---|---|
+| Inclinação | 1,634 |
+| Intercepto | 23,618 |
+| R² | 0,603 |
+
+Equação da reta: **nota = 23,618 + 1,634 × horas de estudo**
+
+### Parte 3: Google Colab
+
+<img width="788" height="745" alt="image" src="https://github.com/user-attachments/assets/f68f7568-3834-4b37-a902-dbc418ad3f65" />
+
+
+O notebook `regressao_linear.ipynb` carrega o mesmo CSV com `pandas`, ajusta o modelo com `LinearRegression` (scikit-learn) e plota os pontos com a reta de regressão (`matplotlib`).
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+url = "https://raw.githubusercontent.com/Sainathmudigonda/Student-Result-Analysis/main/student_exam_scores.csv"
+df = pd.read_csv(url)
+
+X = df[["hours_studied"]]
+y = df["exam_score"]
+
+modelo = LinearRegression().fit(X, y)
+print("Inclinação:", modelo.coef_[0])
+print("Intercepto:", modelo.intercept_)
+print("R²:", modelo.score(X, y))
+```
+
+**Resultados do Colab**
+
+| Medida | Valor |
+|---|---|
+| Inclinação | 1,6341 |
+| Intercepto | 23,6184 |
+| R² | 0,6033 |
+
+### Perguntas e respostas
+
+**Mais horas de estudo estão associadas a notas maiores?**
+
+Sim. A inclinação é positiva (1,63), então mais horas de estudo estão associadas a notas maiores: cada hora a mais de estudo está associada a um aumento de cerca de 1,63 ponto na nota da prova. O R² de 0,603 indica que as horas de estudo explicam cerca de 60% da variação das notas; os outros 40% dependem de outros fatores, como frequência, horas de sono e notas anteriores, que também estão na base. A regressão mostra associação, não prova que estudar mais causa notas maiores.
+
+**Os dois modelos de regressão linear são iguais?**
+
+Sim. O Excel e o Colab deram a mesma inclinação (1,634), o mesmo intercepto (23,618) e o mesmo R² (0,603). Isso é esperado, porque os dois usam o método dos mínimos quadrados sobre os mesmos dados (as mesmas colunas e as mesmas 200 linhas). Qualquer diferença aparece só nas casas decimais finais, por arredondamento.
+
+### Resumo das funções
+
+* `SLOPE` (INCLINAÇÃO): calcula a inclinação da reta de regressão, ou seja, quanto Y varia a cada unidade de X.
+* `INTERCEPT` (INTERCEPÇÃO): calcula o ponto em que a reta cruza o eixo Y.
+* `RSQ` (RQUAD): calcula o R², a proporção da variação de Y explicada por X.
+* `LinearRegression` (scikit-learn): ajusta uma reta de regressão linear pelo método dos mínimos quadrados.
 
 
 ---
+
 
 ## Repositório
 
